@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lokoja Water Distribution Forecast</title>
+    <!-- Tailwind CSS CDN for all styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter for a clean, modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Custom spinner for loading state */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-2xl border-t-8 border-blue-600 transform transition-all hover:scale-[1.01] duration-300">
+        <h1 class="text-4xl font-extrabold text-center text-gray-800 mb-2">Lokoja Water Forecast</h1>
+        <p class="text-center text-gray-600 mb-8 text-lg">Predict water distribution for a specific location and time.</p>
+
+        <!-- Prediction Form -->
+        <form id="forecast-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- Location -->
+            <div>
+                <label for="location" class="block text-sm font-medium text-gray-700">Location</label>
+                <select id="location" name="location" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+                    <option value="Phase 1">Phase 1</option>
+                    <option value="Lokongoma">Lokongoma</option>
+                    <option value="Phase 2">Phase 2</option>
+                    <option value="Zango">Zango</option>
+                    <option value="Ganaja">Ganaja</option>
+                    <option value="Old Market">Old Market</option>
+                    <option value="Nataco">Nataco</option>
+                    <option value="Adankolo">Adankolo</option>
+                    <option value="Karaworo">Karaworo</option>
+                    <option value="Fejele">Fejele</option>
+                </select>
+            </div>
+
+            <!-- Date -->
+            <div>
+                <label for="date" class="block text-sm font-medium text-gray-700">Date</label>
+                <input type="date" id="date" name="date" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+            </div>
+
+            <!-- Hour -->
+            <div>
+                <label for="hour" class="block text-sm font-medium text-gray-700">Hour (0-23)</label>
+                <input type="number" id="hour" name="hour" min="0" max="23" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+            </div>
+
+            <!-- Temperature -->
+            <div>
+                <label for="temperature" class="block text-sm font-medium text-gray-700">Temperature (°C)</label>
+                <input type="number" step="0.1" id="temperature" name="temperature" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+            </div>
+
+            <!-- Rainfall -->
+            <div>
+                <label for="rainfall" class="block text-sm font-medium text-gray-700">Rainfall (mm)</label>
+                <input type="number" step="0.1" id="rainfall" name="rainfall" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+            </div>
+
+            <!-- Zone Population -->
+            <div>
+                <label for="population" class="block text-sm font-medium text-gray-700">Zone Population</label>
+                <input type="number" id="population" name="population" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+            </div>
+
+            <!-- Pressure Bar -->
+            <div>
+                <label for="pressure" class="block text-sm font-medium text-gray-700">Pressure (Bar)</label>
+                <input type="number" step="0.01" id="pressure" name="pressure" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+            </div>
+
+            <!-- Flow Rate -->
+            <div>
+                <label for="flow_rate" class="block text-sm font-medium text-gray-700">Flow Rate (L/s)</label>
+                <input type="number" step="0.01" id="flow_rate" name="flow_rate" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+            </div>
+
+            <!-- Leak Reported -->
+            <div>
+                <label for="leak_reported" class="block text-sm font-medium text-gray-700">Leak Reported</label>
+                <select id="leak_reported" name="leak_reported" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <!-- Is Industrial Area -->
+            <div>
+                <label for="is_industrial" class="block text-sm font-medium text-gray-700">Is Industrial Area</label>
+                <select id="is_industrial" name="is_industrial" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+        </form>
+
+        <div class="mt-8 flex justify-center">
+            <button id="predict-btn" class="px-8 py-3 bg-blue-600 text-white font-semibold rounded-full shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-75 transition-transform transform hover:scale-105">
+                Get Forecast
+            </button>
+        </div>
+
+        <!-- Result Display Area -->
+        <div id="result-container" class="mt-8 text-center bg-blue-50 rounded-xl p-6 border-l-4 border-blue-400 hidden">
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Forecast Result</h3>
+            <p id="prediction-text" class="text-3xl font-bold text-blue-600">
+                <!-- Prediction will be displayed here -->
+            </p>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loading-indicator" class="mt-8 flex justify-center hidden">
+            <div class="spinner"></div>
+            <p class="text-gray-500 mt-2 ml-4">Making prediction...</p>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('forecast-form');
+            const predictBtn = document.getElementById('predict-btn');
+            const resultContainer = document.getElementById('result-container');
+            const predictionText = document.getElementById('prediction-text');
+            const loadingIndicator = document.getElementById('loading-indicator');
+
+            predictBtn.addEventListener('click', async () => {
+                // Hide previous result and show loading indicator
+                resultContainer.classList.add('hidden');
+                loadingIndicator.classList.remove('hidden');
+
+                const dateInput = document.getElementById('date').value;
+                const hourInput = document.getElementById('hour').value;
+                const locationInput = document.getElementById('location').value;
+                const tempInput = document.getElementById('temperature').value;
+                const rainfallInput = document.getElementById('rainfall').value;
+                const pressureInput = document.getElementById('pressure').value;
+                const flowRateInput = document.getElementById('flow_rate').value;
+                const leakInput = document.getElementById('leak_reported').value;
+                const populationInput = document.getElementById('population').value;
+                const industrialInput = document.getElementById('is_industrial').value;
+
+                // Validate inputs
+                if (!dateInput || !hourInput || !locationInput || !tempInput || !rainfallInput ||
+                    !pressureInput || !flowRateInput || !leakInput || !populationInput || !industrialInput) {
+                    // Use a more subtle way to show errors instead of alert()
+                    predictionText.textContent = 'Please fill out all fields.';
+                    resultContainer.classList.remove('hidden');
+                    loadingIndicator.classList.add('hidden');
+                    return;
+                }
+
+                // Construct the payload
+                const payload = {
+                    location: locationInput,
+                    date: dateInput,
+                    hour: parseInt(hourInput),
+                    temperature_celsius: parseFloat(tempInput),
+                    rainfall_mm: parseFloat(rainfallInput),
+                    pressure_bar: parseFloat(pressureInput),
+                    flow_rate_liters_per_sec: parseFloat(flowRateInput),
+                    leak_reported: parseInt(leakInput),
+                    zone_population: parseInt(populationInput),
+                    is_industrial_area: parseInt(industrialInput)
+                };
+
+                try {
+                    // This URL must match the host and port specified in your app.py file
+                    const response = await fetch('http://127.0.0.1:5000/predict', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(`HTTP error! status: ${response.status}. Message: ${errorData.error}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    const formattedPrediction = result.predicted_water_distributed_kiloliters.toFixed(2);
+                    predictionText.textContent = `${formattedPrediction} kL`;
+                    resultContainer.classList.remove('hidden');
+
+                } catch (error) {
+                    predictionText.textContent = 'Failed to get forecast. Please check your server.';
+                    resultContainer.classList.remove('hidden');
+                    console.error("Prediction error:", error);
+                } finally {
+                    loadingIndicator.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
